@@ -6,15 +6,20 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.mallalocate.app.design.theme.MallaLocateTheme
 import com.mallalocate.app.design.theme.ElectricCyan
 import com.mallalocate.app.design.theme.SecureGreen
+import com.mallalocate.app.feature.parent.ParentScreen
+import com.mallalocate.app.feature.child.ChildScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,7 +30,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    WelcomeScreen()
+                    AppNavigation()
                 }
             }
         }
@@ -33,11 +38,19 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun WelcomeScreen() {
+fun AppNavigation() {
+    val navController = rememberNavController()
+    NavHost(navController = navController, startDestination = "welcome") {
+        composable("welcome") { WelcomeScreen(navController) }
+        composable("parent") { ParentScreen(onBack = { navController.popBackStack() }) }
+        composable("child") { ChildScreen(onBack = { navController.popBackStack() }) }
+    }
+}
+
+@Composable
+fun WelcomeScreen(navController: androidx.navigation.NavController) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -56,10 +69,8 @@ fun WelcomeScreen() {
         Spacer(modifier = Modifier.height(48.dp))
 
         Button(
-            onClick = { /* TODO: Navegar a Modo Padre */ },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
+            onClick = { navController.navigate("parent") },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = ElectricCyan)
         ) {
@@ -69,10 +80,8 @@ fun WelcomeScreen() {
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = { /* TODO: Navegar a Modo Hijo */ },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
+            onClick = { navController.navigate("child") },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = SecureGreen)
         ) {

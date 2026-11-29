@@ -76,3 +76,15 @@ Explicación sencilla: La app ya se ve como un producto premium. Muestra el tít
 Pruebas: BUILD SUCCESSFUL en 13s.
 Siguiente tarea mínima: Implementar navegación entre pantallas y crear los paneles Padre e Hijo.
 ────────────────────────────────────────────
+
+── ENTRADA — 2026-11-29 (Navegación Implementada) ──
+Commit: [Se registrará en este commit]
+Rama: main
+Tarea: Implementar navegación entre la pantalla de bienvenida y los paneles Padre/Hijo.
+Compilación: BUILD SUCCESSFUL
+Comando exacto: ./gradlew assembleDebug
+Qué cambió: Se añadió la dependencia navigation-compose. Se crearon ParentScreen.kt y ChildScreen.kt. MainActivity.kt ahora usa NavHost.
+Explicación sencilla: Los botones de Padre e Hijo ya funcionan y llevan a su respectiva pantalla, con opción de volver.
+Pruebas: BUILD SUCCESSFUL en 30s.
+Siguiente tarea mínima: Diseñar UI del Modo Padre (botón LOCALIZAR) y Modo Hijo (estado de servicio y prueba de alarma).
+────────────────────────────────────────────
