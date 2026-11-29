@@ -34,6 +34,11 @@ class ParentViewModel : ViewModel() {
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                 .build()
 
+            // AQUI ESTA LA MAGIA: El filtro para que solo vea nuestro servicio
+            val filter = android.bluetooth.le.ScanFilter.Builder()
+                .setServiceUuid(android.os.ParcelUuid(BleConstants.SERVICE_UUID))
+                .build()
+
             scanCallback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult?) {
                     super.onScanResult(callbackType, result)
@@ -46,7 +51,7 @@ class ParentViewModel : ViewModel() {
                     }
                 }
             }
-            scanner.startScan(null, settings, scanCallback)
+            scanner.startScan(listOf(filter), settings, scanCallback)
             _isScanning.value = true
         }
     }
