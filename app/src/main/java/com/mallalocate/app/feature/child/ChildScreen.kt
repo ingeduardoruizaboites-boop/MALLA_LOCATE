@@ -1,27 +1,73 @@
 package com.mallalocate.app.feature.child
 
+import android.Manifest
+import android.bluetooth.BluetoothAdapter
+import android.content.Intent
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
 import com.mallalocate.app.design.theme.SecureGreen
+import com.mallalocate.app.design.theme.WarningAmber
+import com.mallalocate.app.util.BluetoothUtils
 
 @Composable
 fun ChildScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var tienePermisos by remember { mutableStateOf(false) }
+    var bluetoothEncendido by remember { mutableStateOf(false) }
+
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permisos ->
+        tienePermisos = permisos.values.all { it }
+        bluetoothEncendido = BluetoothUtils.isBluetoothEnabled(context)
+    }
+
+    val enableBtLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        bluetoothEncendido = BluetoothUtils.isBluetoothEnabled(context)
+    }
+
+    LaunchedEffect(Unit) {
+        val permisosRequeridos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        
+        val todosConcedidos = permisosRequeridos.all {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+        
+        if (!todosConcedidos) {
+            launcher.launch(permisosRequeridos)
+        } else {
+            tienePermisos = true
+            bluetoothEncendido = BluetoothUtils.isBluetoothEnabled(context)
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Cabecera
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -33,7 +79,6 @@ fun ChildScreen(onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Tarjeta de Servicio Activo
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
@@ -43,18 +88,39 @@ fun ChildScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(SecureGreen))
+                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(
+                    if (tienePermisos && bluetoothEncendido) SecureGreen else WarningAmber
+                ))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text("Servicio de disponibilidad", fontWeight = FontWeight.Bold)
-                    Text("Activo y visible", fontSize = 14.sp, color = Color.Gray)
+                    Text(
+                        text = when {
+                            !tienePermisos -> "Falta permiso de Bluetooth"
+                            !bluetoothEncendido -> "Bluetooth Apagado"
+                            else -> "Servicio activo"
+                        }, 
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (tienePermisos && bluetoothEncendido) "Visible para el Padre" else "Requiere atención",
+                        fontSize = 14.sp, color = Color.Gray
+                    )
                 }
+            }
+        }
+
+        if (tienePermisos && !bluetoothEncendido) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(onClick = {
+                val enableBtIntent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
+                enableBtLauncher.launch(enableBtIntent)
+            }) {
+                Text("Encender Bluetooth")
             }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Prueba de alarma
         Text("Prueba de Alarma Local", fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(16.dp))
         Button(
@@ -67,7 +133,5 @@ fun ChildScreen(onBack: () -> Unit) {
         }
 
         Spacer(modifier = Modifier.weight(1f))
-        
-        Text("Este teléfono está visible y puede ser localizado por el dispositivo emparejado.", color = Color.Gray, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

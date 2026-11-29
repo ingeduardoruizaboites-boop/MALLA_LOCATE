@@ -88,3 +88,15 @@ Explicación sencilla: Los botones de Padre e Hijo ya funcionan y llevan a su re
 Pruebas: BUILD SUCCESSFUL en 30s.
 Siguiente tarea mínima: Diseñar UI del Modo Padre (botón LOCALIZAR) y Modo Hijo (estado de servicio y prueba de alarma).
 ────────────────────────────────────────────
+
+── ENTRADA — 2026-11-29 (Permisos de Bluetooth y Compilación) ──
+Commit: [Se registrará en este commit]
+Rama: main
+Tarea: Implementar solicitud de permisos en tiempo de ejecución.
+Compilación: BUILD SUCCESSFUL
+Comando exacto: ./gradlew assembleDebug
+Qué cambió: Manifest actualizado con permisos BLE. ParentScreen y ChildScreen ahora solicitan permisos.
+Explicación sencilla: La app ya sabe pedir permiso de Bluetooth y se adapta a versiones nuevas y viejas de Android.
+Pruebas: BUILD SUCCESSFUL en 9s.
+Siguiente tarea mínima: Comprobar estado del adaptador Bluetooth (encendido/apagado) y permitir activarlo.
+────────────────────────────────────────────
