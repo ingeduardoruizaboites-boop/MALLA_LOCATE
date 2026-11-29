@@ -36,3 +36,16 @@ Siguiente tarea mínima propuesta:
 Aprobación humana necesaria:
   Sí. Antes de inicializar el proyecto Android y antes de cualquier push a origin.
 ────────────────────────────────────────────
+
+── ENTRADA — 2026-11-29 (Sincronización con GitHub y Entorno) ──
+Commit: f172925
+Rama: main
+Tarea: Verificación de push y entorno de Java.
+Compilación: NO APLICA
+Comando exacto: git push origin main / java -version
+Qué cambió: Se subieron los archivos de documentación inicial a GitHub. Se detectó OpenJDK 25 en el Codespace.
+Explicación sencilla: Los archivos ya están a salvo en la nube de GitHub. Descubrimos que tenemos una versión de Java más nueva de la recomendada, así que usaremos Java 21 para el proyecto.
+Pruebas: Salida de terminal confirmando push exitoso (f172925).
+Siguiente tarea mínima: Crear la estructura inicial del proyecto Android (Gradle).
+Aprobación humana necesaria: Sí (para el próximo push).
+────────────────────────────────────────────
