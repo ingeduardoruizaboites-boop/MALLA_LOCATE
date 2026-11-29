@@ -100,3 +100,15 @@ Explicación sencilla: La app ya sabe pedir permiso de Bluetooth y se adapta a v
 Pruebas: BUILD SUCCESSFUL en 9s.
 Siguiente tarea mínima: Comprobar estado del adaptador Bluetooth (encendido/apagado) y permitir activarlo.
 ────────────────────────────────────────────
+
+── ENTRADA — 2026-11-29 (SPIKE-01: Lógica Base BLE) ──
+Commit: [Se registrará en este commit]
+Rama: main
+Tarea: Implementar Advertising (Hijo) y Scanning (Padre) con BLE.
+Compilación: BUILD SUCCESSFUL
+Comando exacto: ./gradlew assembleDebug
+Qué cambió: Se añadieron ViewModels para BLE. ChildViewModel anuncia un UUID. ParentViewModel escanea y muestra dispositivos encontrados.
+Explicación sencilla: La app ya tiene la lógica para que un teléfono se anuncie y otro lo busque por Bluetooth.
+Pruebas: BUILD SUCCESSFUL.
+Siguiente tarea mínima: Prueba física en los teléfonos Redmi y Cubot (instalar APK).
+────────────────────────────────────────────

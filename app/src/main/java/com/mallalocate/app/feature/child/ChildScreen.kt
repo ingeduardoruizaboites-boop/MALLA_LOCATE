@@ -22,15 +22,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mallalocate.app.design.theme.SecureGreen
 import com.mallalocate.app.design.theme.WarningAmber
 import com.mallalocate.app.util.BluetoothUtils
+import com.mallalocate.app.ble.ChildViewModel
 
 @Composable
-fun ChildScreen(onBack: () -> Unit) {
+fun ChildScreen(onBack: () -> Unit, viewModel: ChildViewModel = viewModel()) {
     val context = LocalContext.current
     var tienePermisos by remember { mutableStateOf(false) }
     var bluetoothEncendido by remember { mutableStateOf(false) }
+    val isAdvertising by viewModel.isAdvertising.collectAsState()
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -89,7 +92,7 @@ fun ChildScreen(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(
-                    if (tienePermisos && bluetoothEncendido) SecureGreen else WarningAmber
+                    if (tienePermisos && bluetoothEncendido && isAdvertising) SecureGreen else WarningAmber
                 ))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
@@ -97,12 +100,13 @@ fun ChildScreen(onBack: () -> Unit) {
                         text = when {
                             !tienePermisos -> "Falta permiso de Bluetooth"
                             !bluetoothEncendido -> "Bluetooth Apagado"
-                            else -> "Servicio activo"
+                            isAdvertising -> "¡Anunciando visibilidad!"
+                            else -> "Servicio en espera"
                         }, 
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (tienePermisos && bluetoothEncendido) "Visible para el Padre" else "Requiere atención",
+                        text = if (isAdvertising) "Buscando al Padre..." else "Presiona el botón para empezar",
                         fontSize = 14.sp, color = Color.Gray
                     )
                 }
@@ -121,15 +125,15 @@ fun ChildScreen(onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Text("Prueba de Alarma Local", fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(
-            onClick = { /* TODO: Reproducir alarma de prueba */ },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-        ) {
-            Text("PROBAR SONIDO Y VIBRACIÓN", fontWeight = FontWeight.Bold)
+        if (tienePermisos && bluetoothEncendido) {
+            Button(
+                onClick = { viewModel.toggleAdvertising(context) },
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = if (isAdvertising) MaterialTheme.colorScheme.error else SecureGreen)
+            ) {
+                Text(if (isAdvertising) "DETENER ANUNCIO" else "INICIAR ANUNCIO BLE", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))

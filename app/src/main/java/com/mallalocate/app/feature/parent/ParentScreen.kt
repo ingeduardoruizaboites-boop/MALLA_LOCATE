@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -22,15 +24,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mallalocate.app.design.theme.ElectricCyan
 import com.mallalocate.app.design.theme.WarningAmber
 import com.mallalocate.app.util.BluetoothUtils
+import com.mallalocate.app.ble.ParentViewModel
 
 @Composable
-fun ParentScreen(onBack: () -> Unit) {
+fun ParentScreen(onBack: () -> Unit, viewModel: ParentViewModel = viewModel()) {
     val context = LocalContext.current
     var tienePermisos by remember { mutableStateOf(false) }
     var bluetoothEncendido by remember { mutableStateOf(false) }
+    val isScanning by viewModel.isScanning.collectAsState()
+    val foundDevices by viewModel.foundDevices.collectAsState()
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -89,7 +95,7 @@ fun ParentScreen(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(
-                    if (tienePermisos && bluetoothEncendido) ElectricCyan else WarningAmber
+                    if (tienePermisos && bluetoothEncendido && isScanning) ElectricCyan else WarningAmber
                 ))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
@@ -97,12 +103,13 @@ fun ParentScreen(onBack: () -> Unit) {
                         text = when {
                             !tienePermisos -> "Falta permiso de Bluetooth"
                             !bluetoothEncendido -> "Bluetooth Apagado"
-                            else -> "Bluetooth listo"
+                            isScanning -> "Buscando dispositivo..."
+                            else -> "Listo para buscar"
                         }, 
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (tienePermisos && bluetoothEncendido) "Listo para buscar" else "Requiere atención",
+                        text = if (isScanning) "Buscando señal BLE..." else "Presiona LOCALIZAR",
                         fontSize = 14.sp, color = Color.Gray
                     )
                 }
@@ -119,18 +126,32 @@ fun ParentScreen(onBack: () -> Unit) {
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
-            onClick = { /* TODO: Iniciar búsqueda BLE */ },
-            modifier = Modifier.size(200.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = ElectricCyan),
-            enabled = tienePermisos && bluetoothEncendido
-        ) {
-            Text("LOCALIZAR", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.background)
+        if (isScanning || foundDevices.isNotEmpty()) {
+            Text("Dispositivos encontrados:", fontWeight = FontWeight.Bold)
+            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                items(foundDevices) { device ->
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(device, modifier = Modifier.padding(16.dp))
+                    }
+                }
+            }
+        } else {
+            Spacer(modifier = Modifier.weight(1f))
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        if (tienePermisos && bluetoothEncendido) {
+            Button(
+                onClick = { viewModel.toggleScanning(context) },
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = if (isScanning) MaterialTheme.colorScheme.error else ElectricCyan)
+            ) {
+                Text(if (isScanning) "DETENER BÚSQUEDA" else "LOCALIZAR", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
