@@ -1,0 +1,131 @@
+package com.mallalocate.app.service
+
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.bluetooth.*
+import android.bluetooth.le.AdvertiseCallback
+import android.bluetooth.le.AdvertiseData
+import android.bluetooth.le.AdvertiseSettings
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.IBinder
+import android.os.ParcelUuid
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.core.app.NotificationCompat
+import com.mallalocate.app.ble.BleConstants
+
+class BleService : Service() {
+    private var gattServer: BluetoothGattServer? = null
+    private var mediaPlayer: MediaPlayer? = null
+    private var vibrator: Vibrator? = null
+    private var advertiser: android.bluetooth.le.BluetoothLeAdvertiser? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        createNotificationChannel()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(1, buildNotification())
+        startBleServer()
+        return START_STICKY
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel("ble_service", "Servicio de Localización", NotificationManager.IMPORTANCE_LOW)
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun buildNotification() = NotificationCompat.Builder(this, "ble_service")
+        .setContentTitle("Malla Locate Activo")
+        .setContentText("El servicio de localización está en segundo plano.")
+        .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+        .build()
+
+    @SuppressLint("MissingPermission")
+    private fun startBleServer() {
+        val bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+        val adapter = bluetoothManager.adapter ?: return
+        
+        // Iniciar GATT Server
+        gattServer = bluetoothManager.openGattServer(this, object : BluetoothGattServerCallback() {
+            override fun onCharacteristicWriteRequest(
+                device: BluetoothDevice?, requestId: Int, characteristic: BluetoothGattCharacteristic?,
+                preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray?
+            ) {
+                val command = value?.toString(Charsets.UTF_8)
+                if (command == "START_ALARM") {
+                    triggerAlarm()
+                }
+                if (responseNeeded) {
+                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
+                }
+            }
+        })
+
+        val service = BluetoothGattService(BleConstants.SERVICE_UUID, BluetoothGattService.SERVICE_TYPE_PRIMARY)
+        val characteristic = BluetoothGattCharacteristic(
+            BleConstants.CHARACTERISTIC_UUID,
+            BluetoothGattCharacteristic.PROPERTY_WRITE,
+            BluetoothGattCharacteristic.PERMISSION_WRITE
+        )
+        service.addCharacteristic(characteristic)
+        gattServer?.addService(service)
+
+        // Iniciar Advertising
+        advertiser = adapter.bluetoothLeAdvertiser
+        val settings = AdvertiseSettings.Builder()
+            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+            .setConnectable(true)
+            .build()
+        val data = AdvertiseData.Builder()
+            .addServiceUuid(ParcelUuid(BleConstants.SERVICE_UUID))
+            .build()
+        
+        advertiser?.startAdvertising(settings, data, object : AdvertiseCallback() {})
+    }
+
+    private fun triggerAlarm() {
+        // Sonido
+        mediaPlayer?.release()
+        val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+        mediaPlayer = MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            setDataSource(this@BleService, uri)
+            isLooping = true
+            prepare()
+            start()
+        }
+
+        // Vibración
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 1000, 1000), 0))
+        } else {
+            vibrator?.vibrate(longArrayOf(0, 1000, 1000), 0)
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        advertiser?.stopAdvertising(object : AdvertiseCallback() {})
+        gattServer?.close()
+        mediaPlayer?.release()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}

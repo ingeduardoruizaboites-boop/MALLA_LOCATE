@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -133,7 +134,7 @@ fun ParentScreen(onBack: () -> Unit, onNavigateToPairing: () -> Unit, viewModel:
             Text("Dispositivos encontrados:", fontWeight = FontWeight.Bold)
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 items(foundDevices) { device ->
-                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).androidx.compose.foundation.clickable { viewModel.connectAndSendAlarm(context, device) }) {
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { viewModel.connectAndSendAlarm(context, device) }) {
                         Text(device.name ?: device.address, modifier = Modifier.padding(16.dp))
                     }
                 }

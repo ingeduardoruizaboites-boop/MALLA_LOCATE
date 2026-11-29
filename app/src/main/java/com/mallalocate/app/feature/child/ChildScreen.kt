@@ -50,7 +50,7 @@ fun ChildScreen(onBack: () -> Unit, onNavigateToPairing: () -> Unit, viewModel: 
 
     LaunchedEffect(Unit) {
         val permisosRequeridos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
+            arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.POST_NOTIFICATIONS)
         } else {
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
