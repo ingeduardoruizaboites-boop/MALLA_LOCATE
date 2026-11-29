@@ -64,3 +64,15 @@ Seguridad: El archivo local.properties (rutas locales) está protegido por .giti
 Siguiente tarea mínima: Crear la navegación y las pantallas de bienvenida (Padre/Hijo).
 Aprobación humana necesaria: Sí (para hacer push a GitHub).
 ────────────────────────────────────────────
+
+── ENTRADA — 2026-11-29 (Interfaz Premium y Pantalla de Bienvenida) ──
+Commit: [Se registrará en este commit]
+Rama: main
+Tarea: Implementar sistema de diseño (Theme) y pantalla base (WelcomeScreen).
+Compilación: BUILD SUCCESSFUL
+Comando exacto: ./gradlew assembleDebug
+Qué cambió: Se creó el paquete design/theme con Color.kt y Theme.kt. Se reescribió MainActivity.kt implementando Material 3, fondo oscuro y botones Padre/Hijo.
+Explicación sencilla: La app ya se ve como un producto premium. Muestra el título y permite elegir el modo.
+Pruebas: BUILD SUCCESSFUL en 13s.
+Siguiente tarea mínima: Implementar navegación entre pantallas y crear los paneles Padre e Hijo.
+────────────────────────────────────────────
