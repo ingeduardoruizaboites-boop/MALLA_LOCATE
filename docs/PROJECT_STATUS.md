@@ -49,3 +49,18 @@ Pruebas: Salida de terminal confirmando push exitoso (f172925).
 Siguiente tarea mínima: Crear la estructura inicial del proyecto Android (Gradle).
 Aprobación humana necesaria: Sí (para el próximo push).
 ────────────────────────────────────────────
+
+── ENTRADA — 2026-11-29 (Hito: Primera Compilación Exitosa) ──
+Commit: Pendiente (se registrará en el siguiente commit)
+Rama: main
+Tarea: Inicialización del proyecto Android y compilación base.
+Compilación: BUILD SUCCESSFUL
+Comando exacto: ./gradlew assembleDebug
+Archivos creados/modificados: settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/wrapper/*, app/build.gradle.kts, app/src/main/AndroidManifest.xml, app/src/main/java/com/mallalocate/app/MainActivity.kt.
+Qué cambió: Se configuró el proyecto base con Kotlin y Compose. Se instaló el SDK de Android (API 36) y el entorno Java 21. Se generó el primer archivo APK de prueba.
+Explicación sencilla: Logramos armar el esqueleto de la app y compilarla sin errores. Ya hay una pantalla básica que dice "MALLA LOCATE".
+Pruebas: Compilación exitosa (35 tareas ejecutadas en 4m 13s).
+Seguridad: El archivo local.properties (rutas locales) está protegido por .gitignore.
+Siguiente tarea mínima: Crear la navegación y las pantallas de bienvenida (Padre/Hijo).
+Aprobación humana necesaria: Sí (para hacer push a GitHub).
+────────────────────────────────────────────
