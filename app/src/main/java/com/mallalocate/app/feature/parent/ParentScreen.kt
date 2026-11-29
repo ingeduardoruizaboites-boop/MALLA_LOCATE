@@ -2,6 +2,7 @@ package com.mallalocate.app.feature.parent
 
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -132,8 +133,8 @@ fun ParentScreen(onBack: () -> Unit, onNavigateToPairing: () -> Unit, viewModel:
             Text("Dispositivos encontrados:", fontWeight = FontWeight.Bold)
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 items(foundDevices) { device ->
-                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text(device, modifier = Modifier.padding(16.dp))
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).androidx.compose.foundation.clickable { viewModel.connectAndSendAlarm(context, device) }) {
+                        Text(device.name ?: device.address, modifier = Modifier.padding(16.dp))
                     }
                 }
             }
