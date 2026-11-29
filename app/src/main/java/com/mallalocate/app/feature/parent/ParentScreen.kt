@@ -31,7 +31,7 @@ import com.mallalocate.app.util.BluetoothUtils
 import com.mallalocate.app.ble.ParentViewModel
 
 @Composable
-fun ParentScreen(onBack: () -> Unit, viewModel: ParentViewModel = viewModel()) {
+fun ParentScreen(onBack: () -> Unit, onNavigateToPairing: () -> Unit, viewModel: ParentViewModel = viewModel()) {
     val context = LocalContext.current
     var tienePermisos by remember { mutableStateOf(false) }
     var bluetoothEncendido by remember { mutableStateOf(false) }
@@ -138,7 +138,18 @@ fun ParentScreen(onBack: () -> Unit, viewModel: ParentViewModel = viewModel()) {
                 }
             }
         } else {
-            Spacer(modifier = Modifier.weight(1f))
+            
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = onNavigateToPairing,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Text("VINCULAR TELÉFONO HIJO (QR)", color = ElectricCyan, fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
         }
 
         if (tienePermisos && bluetoothEncendido) {

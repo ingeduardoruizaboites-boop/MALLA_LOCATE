@@ -42,7 +42,8 @@ fun AppNavigation() {
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = "welcome") {
         composable("welcome") { WelcomeScreen(navController) }
-        composable("parent") { ParentScreen(onBack = { navController.popBackStack() }) }
+        composable("parent") { ParentScreen(onBack = { navController.popBackStack() }, onNavigateToPairing = { navController.navigate("pairing") }) }
+        composable("pairing") { com.mallalocate.app.feature.pairing.ParentPairingScreen(onBack = { navController.popBackStack() }) }
         composable("child") { ChildScreen(onBack = { navController.popBackStack() }) }
     }
 }
