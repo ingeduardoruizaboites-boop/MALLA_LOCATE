@@ -1,0 +1,38 @@
+# PROJECT_STATUS.md — MALLA LOCATE
+
+Bitácora append-only del estado real del proyecto. Cada entrada se agrega al final.
+Nunca se borra ni se sobrescribe una entrada anterior.
+Ubicación canónica: `docs/PROJECT_STATUS.md`.
+
+── ENTRADA INICIAL DE ARRANQUE — 2026-11-29 (hora de sesión en Codespaces) ──
+Commit: 268151f430d9b52d84723fab48374e93d2f42052
+Rama: main
+Tipo: ARQUEO INICIAL DEL REPOSITORIO — sin compilación, sin código Android todavía.
+Estado real del repositorio al arranque:
+  - Ruta raíz confirmada: /workspaces/MALLA_LOCATE
+  - Remoto: origin/main (origin/HEAD -> main)
+  - git status: limpio, sin cambios locales
+  - Archivos existentes: README.md únicamente (contenido: "# MALLA_LOCATE")
+  - PROJECT_STATUS.md: no existía antes de esta entrada.
+Documentos creados en esta entrada:
+  - docs/PROJECT_STATUS.md (esta bitácora)
+  - .gitignore (reglas Android/Gradle y bloqueo de secretos)
+  - README.md (actualizado, preservando el título original)
+Decisiones confirmadas: NINGUNA todavía. Pendientes según D-001..D-015 del PROMPT MASTER.
+Dispositivos de prueba:
+  - Xiaomi Redmi 9 — Android 12 indicado por Eduardo; versión/API/build/MIUI pendientes por ADB (D-003).
+  - CUBOT KingKong ES 5 — Android 16 indicado por Eduardo; versión/API/build pendientes por ADB (D-003).
+Especificación maestra: recibida parcialmente. El documento
+  LOCALIZADOR_FAMILIAR_MALLA_LOCATE_ESPECIFICACION_MAESTRA_FASE_1_v1.0.txt
+  se corta en la sección 8.4. Pendiente recibir el resto antes de fijar arquitectura fina.
+Seguridad: no se han manejado secretos en esta sesión. .gitignore bloquea keystores y local.properties.
+Limitaciones conocidas en este punto:
+  - No hay proyecto Android inicializado.
+  - No hay ADRs aprobados.
+  - No hay matriz de permisos ni modelo de amenaza formal.
+Siguiente tarea mínima propuesta:
+  Crear ADRs iniciales (stack, minSdk/compileSdk/targetSdk) y proponer estructura
+  del proyecto Android antes de ejecutar cualquier build.
+Aprobación humana necesaria:
+  Sí. Antes de inicializar el proyecto Android y antes de cualquier push a origin.
+────────────────────────────────────────────

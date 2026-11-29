@@ -1,0 +1,40 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.hprof
+captures/
+
+# Artefactos de build Android
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+
+# Keystores, secretos y credenciales (NUNCA versionar)
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+.env
+.env.*
+
+# Logs y temporales del sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Caches locales
+.kotlin/
+*.orig
+*.rej
