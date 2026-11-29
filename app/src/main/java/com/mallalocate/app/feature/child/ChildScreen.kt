@@ -29,7 +29,7 @@ import com.mallalocate.app.util.BluetoothUtils
 import com.mallalocate.app.ble.ChildViewModel
 
 @Composable
-fun ChildScreen(onBack: () -> Unit, viewModel: ChildViewModel = viewModel()) {
+fun ChildScreen(onBack: () -> Unit, onNavigateToPairing: () -> Unit, viewModel: ChildViewModel = viewModel()) {
     val context = LocalContext.current
     var tienePermisos by remember { mutableStateOf(false) }
     var bluetoothEncendido by remember { mutableStateOf(false) }
@@ -134,6 +134,17 @@ fun ChildScreen(onBack: () -> Unit, viewModel: ChildViewModel = viewModel()) {
             ) {
                 Text(if (isAdvertising) "DETENER ANUNCIO" else "INICIAR ANUNCIO BLE", fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
+        }
+
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = onNavigateToPairing,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Text("ESCANEAR QR DEL PADRE", color = SecureGreen, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.weight(1f))

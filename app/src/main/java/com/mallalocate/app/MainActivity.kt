@@ -44,7 +44,8 @@ fun AppNavigation() {
         composable("welcome") { WelcomeScreen(navController) }
         composable("parent") { ParentScreen(onBack = { navController.popBackStack() }, onNavigateToPairing = { navController.navigate("pairing") }) }
         composable("pairing") { com.mallalocate.app.feature.pairing.ParentPairingScreen(onBack = { navController.popBackStack() }) }
-        composable("child") { ChildScreen(onBack = { navController.popBackStack() }) }
+        composable("child") { ChildScreen(onBack = { navController.popBackStack() }, onNavigateToPairing = { navController.navigate("child_pairing") }) }
+        composable("child_pairing") { com.mallalocate.app.feature.pairing.ChildPairingScreen(onBack = { navController.popBackStack() }) }
     }
 }
 
