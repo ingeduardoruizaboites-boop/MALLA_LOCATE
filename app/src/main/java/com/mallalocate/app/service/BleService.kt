@@ -33,6 +33,12 @@ class BleService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Si el comando es detener, apagamos la alarma desde la misma app
+        if (intent?.action == "STOP_ALARM") {
+            stopAlarm()
+            return START_STICKY
+        }
+
         startForeground(1, buildNotification())
         startBleServer()
         return START_STICKY
@@ -57,16 +63,20 @@ class BleService : Service() {
         val bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter = bluetoothManager.adapter ?: return
         
-        // Iniciar GATT Server
         gattServer = bluetoothManager.openGattServer(this, object : BluetoothGattServerCallback() {
             override fun onCharacteristicWriteRequest(
                 device: BluetoothDevice?, requestId: Int, characteristic: BluetoothGattCharacteristic?,
                 preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray?
             ) {
-                val command = value?.toString(Charsets.UTF_8)
+                // AQUI ESTABA EL ERROR: Convertir el ByteArray correctamente a String
+                val command = if (value != null) String(value, Charsets.UTF_8) else ""
+                
                 if (command == "START_ALARM") {
                     triggerAlarm()
+                } else if (command == "STOP_ALARM") {
+                    stopAlarm()
                 }
+                
                 if (responseNeeded) {
                     gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
                 }
@@ -82,7 +92,6 @@ class BleService : Service() {
         service.addCharacteristic(characteristic)
         gattServer?.addService(service)
 
-        // Iniciar Advertising
         advertiser = adapter.bluetoothLeAdvertiser
         val settings = AdvertiseSettings.Builder()
             .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
@@ -96,9 +105,11 @@ class BleService : Service() {
     }
 
     private fun triggerAlarm() {
-        // Sonido
-        mediaPlayer?.release()
-        val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+        stopAlarm() // Por si ya estaba sonando
+        
+        val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM) 
+            ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
+
         mediaPlayer = MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
@@ -112,7 +123,6 @@ class BleService : Service() {
             start()
         }
 
-        // Vibración
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 1000, 1000), 0))
         } else {
@@ -120,11 +130,22 @@ class BleService : Service() {
         }
     }
 
+    fun stopAlarm() {
+        mediaPlayer?.let {
+            if (it.isPlaying) {
+                it.stop()
+            }
+            it.release()
+        }
+        mediaPlayer = null
+        vibrator?.cancel()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         advertiser?.stopAdvertising(object : AdvertiseCallback() {})
         gattServer?.close()
-        mediaPlayer?.release()
+        stopAlarm()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

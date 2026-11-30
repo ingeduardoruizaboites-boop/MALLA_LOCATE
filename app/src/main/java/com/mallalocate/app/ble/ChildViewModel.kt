@@ -22,4 +22,11 @@ class ChildViewModel : ViewModel() {
             _isAdvertising.value = true
         }
     }
+
+    fun stopAlarmLocally(context: Context) {
+        val intent = Intent(context, BleService::class.java).apply {
+            action = "STOP_ALARM"
+        }
+        context.startService(intent)
+    }
 }

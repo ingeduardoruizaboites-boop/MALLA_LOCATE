@@ -147,6 +147,17 @@ fun ChildScreen(onBack: () -> Unit, onNavigateToPairing: () -> Unit, viewModel: 
             Text("ESCANEAR QR DEL PADRE", color = SecureGreen, fontWeight = FontWeight.Bold)
         }
 
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = { viewModel.stopAlarmLocally(context) },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+            Text("DETENER ALARMA (LOCAL)", fontWeight = FontWeight.Bold)
+        }
+
         Spacer(modifier = Modifier.weight(1f))
     }
 }
